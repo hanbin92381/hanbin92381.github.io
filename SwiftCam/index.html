@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwiftCam · Retaking Dynamic Videos from One Moving View to Another</title>
+<link rel="stylesheet" href="style.css?v=18">
+<script defer src="poses-five.js?v=4"></script>
+<script defer src="app.js?v=14"></script>
+</head>
+<body>
+<header>
+<h1><svg aria-hidden="true" width="82" height="76" viewBox="-3 -2 92 80"><g transform="rotate(-15 40 38)" fill="none" stroke-width="5"><rect x="5" y="10" width="53" height="40" rx="6" stroke="#008876"/><rect x="16" y="19" width="53" height="40" rx="6" fill="white" stroke="#122128"/><rect x="27" y="28" width="53" height="40" rx="6" fill="white" stroke="#ee614e"/><circle cx="53.5" cy="48" r="9" stroke="#ee614e"/></g></svg>SwiftCam</h1>
+<h2>Retaking Dynamic Videos from One Moving View to Another</h2>
+<div class="authors">
+  <a href="mailto:cnhanb@gmail.com">Bin Han<sup>1*</sup></a>
+  <a href="mailto:hammershock@sjtu.edu.cn">Hanmo Zhang<sup>1*</sup></a>
+  <a href="mailto:jinyeying@u.nus.edu">Yeying Jin<sup>2†</sup></a>
+  <a href="mailto:liusonghua@sjtu.edu.cn">Songhua Liu<sup>1†</sup></a>
+</div>
+<div class="institutions"><span><sup>1</sup> Shanghai Jiao Tong University</span><span><sup>2</sup> National University of Singapore</span></div>
+<nav aria-label="Project resources">
+  <a href="https://arxiv.org/abs/2612.32054">arXiv ↗</a>
+  <span class="soon">Code <small>Coming soon</small></span>
+  <span class="soon">Model <small>Coming soon</small></span>
+  <span class="soon">Dataset <small>Coming soon</small></span>
+</nav>
+</header>
+<main>
+<section id="explore">
+<h3>Retaking Dynamic Scenes</h3>
+<p>SwiftCam enables camera-controlled video retaking in highly dynamic scenes through per-frame relative camera control and frame-wise cross-view attention enhanced by Patch-wise Projective Positional Encoding (P²-RoPE).</p>
+<video id="master" src="media/hd/motor-crane-sweep.mp4" muted playsinline loop preload="auto" hidden></video>
+<div class="viewer">
+<div id="frames" class="frames"></div>
+<div class="space">
+  <div class="box"><canvas id="orbit" aria-label="Source and target cameras in source-relative coordinates"></canvas><span>Relative camera motion</span><button class="reset">Reset</button></div>
+  <div class="tabs" id="arcs" aria-label="Show trajectories">
+    <button data-id="all" aria-pressed="true">All</button><button data-id="crane_over">Retake 1</button><button data-id="arc_right">Retake 2</button><button data-id="sweep_back">Retake 3</button>
+  </div>
+  <small>Each target camera is shown relative to the source camera at each frame.</small>
+</div>
+</div>
+<div class="switch" role="group" aria-label="Choose an example">
+  <button id="prev" aria-label="Previous example">←</button>
+  <div id="dots"></div>
+  <button id="next" aria-label="Next example">→</button>
+</div>
+<small id="status" role="status"></small>
+</section>
+<section id="method">
+<h3>How SwiftCam works</h3>
+<a class="paper" href="media/method.png?v=2" title="View full resolution"><img src="media/method.png?v=2" loading="lazy" alt="SwiftCam architecture, patch-wise projective geometry, P²-RoPE attention and streaming adaptation"></a>
+<div class="details">
+  <div>
+    <h4><span>(a)</span> Frame-wise cross-view attention</h4>
+    <p>To separate viewpoint changes from shared camera motion, SwiftCam expresses the target camera pose relative to the source camera pose at each frame. Trainable frame-wise attention layers exchange information between synchronized views, while a frozen video diffusion backbone handles temporal modeling.</p>
+  </div>
+  <div>
+    <h4><span>(b)</span> Patch-wise projective geometry</h4>
+    <p>All patches in a frame share the same camera pose and intrinsics, yet each covers a different part of the viewing frustum. By expressing the camera projection relative to each patch center, SwiftCam gives each token a projective operator <i>P<sub>i</sub></i> that captures the local geometry of its sub-frustum.</p>
+  </div>
+  <div>
+    <h4><span>(c)</span> P²-RoPE attention</h4>
+    <p>Patch-wise Projective Positional Encoding (P²-RoPE) brings this sub-frustum geometry into cross-view attention. For patches <i>i</i> and <i>j</i>, the relative operator <i>P<sub>i</sub>P<sub>j</sub><sup>−1</sup></i> encodes the projective relation between their sub-frusta and guides both feature matching and aggregation across views.</p>
+  </div>
+  <div>
+    <h4><span>(d)</span> Streaming adaptation</h4>
+    <p>Decoupling cross-view interaction from temporal modeling allows SwiftCam’s learned attention modules to transfer to causal video backbones. We adapt these modules with teacher-forced flow matching, then use distribution matching distillation for autoregressive generation with four denoising steps per chunk of three latent frames.</p>
+  </div>
+</div>
+</section>
+<section id="data">
+<h3>GTA-SyncMotion</h3>
+<p>GTA-SyncMotion captures <strong>14,136 dynamic events</strong> across <strong>42,408 videos</strong> spanning varied environments, weather and lighting in GTA V. Each event includes three time-aligned videos, a shared caption, and per-frame camera intrinsics and poses. <span class="dataset-status">Dataset download coming soon.</span></p>
+<a class="paper" href="media/gta-dataset_v1.jpg" title="View full resolution"><img loading="lazy" width="3942" height="1697" src="media/gta-dataset_v1.jpg" alt="GTA-SyncMotion environments, pedestrians, vehicles, and multi-camera capture"></a>
+<h4>Pedestrians</h4>
+<div id="human"></div>
+<h4>Vehicles</h4>
+<div id="vehicle"></div>
+</section>
+<section id="citation">
+<h3>BibTeX</h3>
+<pre><code>@article{han2026swiftcam,
+  title = {{SwiftCam}: Retaking Dynamic Videos from One Moving View to Another},
+  author = {Han, Bin and Zhang, Hanmo and Jin, Yeying and Liu, Songhua},
+  journal = {arXiv preprint arXiv:2612.32054},
+  year = {2026}
+}</code></pre>
+</section>
+</main>
+</body></html>
